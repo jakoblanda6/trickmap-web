@@ -1,0 +1,1 @@
+import{u as e}from"./usage-Cdg47LW-.js";var t=e();function n({color:e,size:n=44,tilt:r=-8}){return t.jsxs(`span`,{className:`mini-board`,style:{"--c":e,"--s":`${n}px`,"--tilt":`${r}deg`},"aria-hidden":`true`,children:[t.jsx(`i`,{className:`mini-deck`}),t.jsx(`i`,{className:`mini-wheel l`}),t.jsx(`i`,{className:`mini-wheel r`})]})}export{n as t};

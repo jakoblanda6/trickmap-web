@@ -1,0 +1,1 @@
+var e=[`regular`,`fakie`,`switch`,`nollie`];export{e as t};

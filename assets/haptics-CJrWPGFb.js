@@ -1,0 +1,1 @@
+import"./index-KQ1hJcsZ.js";var e={light:[8],medium:[18],select:[6],success:[30,50,30,50,60],warning:[10,30,10]};function t(t){try{navigator.vibrate?.(e[t])}catch{}}export{t};

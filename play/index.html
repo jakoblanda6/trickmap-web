@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <meta name="theme-color" content="#0c0d10" />
+    <title>Trickmap</title>
+    <link rel="icon" href="../icon.svg" type="image/svg+xml" />
+    <!--
+      The smart link for bios and captions: <website>/play/?utm_source=…
+      iPhones and iPads go to the App Store (live since 26 Dec 2026), everything else (Android, computers, Macs too,
+      since the app is iPhone-only) to the web app, with the query string kept so the utm tags reach the stats page.
+      Each visit also sends one `link_open` event (to: app_store or web) to usage_events, with the same browser ID
+      and the same "Share usage data" switch as the web app (src/usage/usage.ts), so the stats page can count the
+      people sent to the App Store, who never open the website. src/smartLink.test.ts runs this script.
+    -->
+    <script id="smart-link">
+      (function () {
+        var STORE = 'https://apps.apple.com/app/id6850208384';
+        var SB = 'https://mtxsvibtjfqnvezkfyie.supabase.co';
+        var SB_KEY = 'sb_publishable_-Crn2AIfPgdxgX4NJx71qg_Nnrca-Zh';
+        var KEY = 'trickmap:usage:v1';
+        var ua = navigator.userAgent || '';
+        // iPadOS asks for desktop pages and says "Macintosh"; only the touch screen tells it apart from a Mac.
+        var apple = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+        var site = location.pathname.replace(/play(\/(index\.html)?)?$/, '');
+        var to = apple ? STORE : site + location.search + '#/';
+        var gone = false;
+        function go() {
+          if (gone) return;
+          gone = true;
+          location.replace(to);
+        }
+
+        // The same crawler list as src/usage/usage.ts (by name: "bot" alone matches some phones).
+        var bot = navigator.webdriver === true || /googlebot|google-inspectiontool|adsbot|mediapartners|bingbot|applebot|yandex|baiduspider|duckduckbot|slurp|petalbot|semrush|ahrefs|crawler|spider|lighthouse|pagespeed|headlesschrome|prerender/i.test(ua);
+        var local = /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname);
+        var saved = null;
+        try {
+          saved = JSON.parse(localStorage.getItem(KEY) || 'null');
+        } catch (e) {}
+        if (bot || local || (saved && saved.off === true) || typeof fetch !== 'function') return go();
+
+        var id = saved && /^[0-9a-f]{16}$/.test(saved.id) ? saved.id : '';
+        if (!id) {
+          var b = new Uint8Array(8);
+          crypto.getRandomValues(b);
+          for (var i = 0; i < 8; i++) id += (b[i] < 16 ? '0' : '') + b[i].toString(16);
+          // The web app picks this ID up, so a visitor sent there is one person, not two.
+          try {
+            localStorage.setItem(KEY, JSON.stringify({ id: id, q: [] }));
+          } catch (e) {}
+        }
+
+        var props = { to: apple ? 'app_store' : 'web' };
+        var q = new URLSearchParams(location.search);
+        [['src', 'utm_source'], ['med', 'utm_medium'], ['camp', 'utm_campaign'], ['cont', 'utm_content']].forEach(function (p) {
+          var v = (q.get(p[1]) || '').trim().toLowerCase().slice(0, 40);
+          if (v) props[p[0]] = v;
+        });
+        try {
+          var h = document.referrer ? new URL(document.referrer).hostname.replace(/^www\./, '') : '';
+          if (h && h !== location.hostname) props.refh = h.slice(0, 60);
+        } catch (e) {}
+        props.os = apple ? 'ios' : /Android/.test(ua) ? 'android' : /Windows/.test(ua) ? 'windows' : /Macintosh/.test(ua) ? 'mac' : 'other';
+        var iab = /Instagram/i.test(ua) ? 'instagram' : /FBAN|FBAV|FB_IAB/i.test(ua) ? 'facebook' : /musical_ly|TikTok|BytedanceWebview/i.test(ua) ? 'tiktok' : /Snapchat/i.test(ua) ? 'snapchat' : '';
+        if (iab) props.iab = iab;
+
+        // Leave once the event is in, or after half a second at most: the link must never feel slow.
+        setTimeout(go, 500);
+        try {
+          fetch(SB + '/rest/v1/usage_events', {
+            method: 'POST',
+            headers: { apikey: SB_KEY, 'Content-Type': 'application/json', Prefer: 'return=minimal' },
+            body: JSON.stringify([{ guest_id: id, platform: 'web', name: 'link_open', at: new Date().toISOString(), props: props }]),
+            keepalive: true,
+          }).then(go, go);
+        } catch (e) {
+          go();
+        }
+      })();
+    </script>
+    <style>
+      body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: #0c0d10; color: #f2f1ec;
+        font: 17px/1.6 system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; text-align: center; }
+      a { color: #c9f73a; }
+    </style>
+  </head>
+  <body>
+    <p>Opening Trickmap…<br /><a href="https://apps.apple.com/app/id6850208384">iPhone app</a> · <a href="../">Open in your browser</a></p>
+  </body>
+</html>

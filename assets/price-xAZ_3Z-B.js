@@ -1,0 +1,1 @@
+var e={yearly:`$17.99`,monthly:`$2.99`};function t(e){let t=Number(e.replace(/[^0-9.]/g,``));return`${e.replace(/[0-9.,\s]/g,``)}${(t/12).toFixed(2)}`}var n=e=>new Date(e).toLocaleDateString(void 0,{day:`numeric`,month:`short`});export{t as n,n as r,e as t};
