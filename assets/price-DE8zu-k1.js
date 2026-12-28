@@ -1,0 +1,1 @@
+import{_ as e}from"./usage-i-vldb6_.js";var t=e({PRICES:()=>n,monthlyShare:()=>r,shortDate:()=>i}),n={yearly:`$26.99`,monthly:`$4.49`};function r(e){let t=Number(e.replace(/[^0-9.]/g,``));return`${e.replace(/[0-9.,\s]/g,``)}${(t/12).toFixed(2)}`}var i=e=>(a??=new Intl.DateTimeFormat(void 0,{day:`numeric`,month:`short`})).format(e),a=null;export{i,r as n,t as r,n as t};

@@ -1,0 +1,1 @@
+var e={x:.86,y:.74};function t(e){let t=Math.max(60,Math.min(e.h,e.w/1.18,520));return{x:e.x,y:e.y+(e.h-t)/2,w:e.w,h:t}}export{t as n,e as t};

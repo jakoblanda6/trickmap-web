@@ -1,0 +1,1 @@
+import{c as e}from"./index-Cmi7EQyP.js";var t={light:[8],medium:[18],select:[6],success:[30,50,30,50,60],warning:[10,30,10]},n=()=>typeof navigator.vibrate==`function`&&window.matchMedia(`(pointer: coarse)`).matches;function r(n){if(e.getState().settings.haptics)try{navigator.vibrate?.(t[n])}catch{}}export{r as n,n as t};
